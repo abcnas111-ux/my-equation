@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ألعاب التأسيس الكيميائي - أ/ ناصر رحيم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        chemBlue: '#0ea5e9',
+                        chemPurple: '#8b5cf6',
+                        chemAmber: '#f59e0b',
+                        chemRose: '#f43f5e',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-card-interactive {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.25s ease-in-out;
+        }
+        .glass-card-interactive:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.25);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
+        }
+        .glow-sky {
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.35);
+        }
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.35);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.02); }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 3s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-100 selection:bg-sky-500 selection:text-white">
+
+    <!-- Navigation & Stats Header -->
+    <header class="sticky top-0 z-50 glass-card border-b border-slate-700/50 shadow-xl px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchGame('dashboard')">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-500 to-emerald-400 flex items-center justify-center text-slate-900 font-black text-xl shadow-lg">
+                    <i class="fa-solid fa-flask"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-sky-300 to-indigo-300">
+                        مملكة الكيمياء التفاعلية
+                    </h1>
+                    <p class="text-xs text-slate-400">مراجعة وتأسيس العلوم — أ/ ناصر رحيم</p>
+                </div>
+            </div>
+
+            <!-- Global Score & Badges -->
+            <div class="flex items-center gap-3 bg-slate-900/80 px-4 py-2 rounded-2xl border border-slate-800">
+                <div class="flex items-center gap-2 text-amber-400 font-bold">
+                    <i class="fa-solid fa-trophy text-lg animate-bounce"></i>
+                    <span id="total-score" class="text-lg">0</span>
+                    <span class="text-xs text-slate-400">نقطة</span>
+                </div>
+                <div class="h-5 w-[1px] bg-slate-700"></div>
+                <div class="flex items-center gap-2 text-emerald-400 font-bold">
+                    <i class="fa-solid fa-star"></i>
+                    <span id="total-stars" class="text-lg">0</span>
+                </div>
+                <div class="h-5 w-[1px] bg-slate-700"></div>
+                <button onclick="toggleAudio()" id="audio-btn" class="text-slate-400 hover:text-sky-400 transition p-1" title="تشغيل / إيقاف الصوت">
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                </button>
+                <button onclick="openCheatSheet()" class="bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>دليل الحفظ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col">
+
+        <!-- DASHBOARD HUB (Active when no game is selected or when clicking logo) -->
+        <div id="view-dashboard" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="glass-card rounded-3xl p-6 md:p-8 relative overflow-hidden border border-slate-700/60 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900">
+                <div class="absolute -right-12 -top-12 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <i class="fa-solid fa-sparkles"></i> 5 ألعاب تعليمية شاملة للملف
+                    </span>
+                    <h2 class="text-2xl md:text-4xl font-extrabold text-white leading-tight">
+                        استعد لإتقان أساسيات الكيمياء بالتحدي والمتعة!
+                    </h2>
+                    <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                        اختر التحدي المناسب واختبر مهاراتك في حفظ التكافؤات، كتابة الصيغ، وزن المعادلات، ألوان التفكك الحراري، وتصنيف الأحماض والقواعد.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Games Grid Selection -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                
+                <!-- Game 1 Card -->
+                <div onclick="switchGame('game1')" class="glass-card-interactive rounded-2xl p-6 cursor-pointer flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-2xl group-hover:bg-sky-500 group-hover:text-slate-900 transition">
+                                <i class="fa-solid fa-atom"></i>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">تحدي 1</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-sky-300 transition">سباق التكافؤات والأيونات</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            طابق الأيونات والعناصر بالتكافؤات الصحيحة واستعن بالشفرات السحرية (فص لب بكفيه - أخ مركز - اذنف).
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-700/50 text-xs font-bold text-sky-400">
+                        <span>ابدأ السباق</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition"></i>
+                    </div>
+                </div>
+
+                <!-- Game 2 Card -->
+                <div onclick="switchGame('game2')" class="glass-card-interactive rounded-2xl p-6 cursor-pointer flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl group-hover:bg-emerald-500 group-hover:text-slate-900 transition">
+                                <i class="fa-solid fa-vial"></i>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">تحدي 2</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-emerald-300 transition">مختبر صانع الصيغ الكيميائية</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            ركّب الصيغ الكيميائية الصحيحة للشقين الفلزي واللافلزي باستخدام قانون تبادل التكافؤات والاختصار.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-700/50 text-xs font-bold text-emerald-400">
+                        <span>ادخل المختبر</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition"></i>
+                    </div>
+                </div>
+
+                <!-- Game 3 Card -->
+                <div onclick="switchGame('game3')" class="glass-card-interactive rounded-2xl p-6 cursor-pointer flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl group-hover:bg-purple-500 group-hover:text-slate-900 transition">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">تحدي 3</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-purple-300 transition">ميزان وزن المعادلة الكيميائية</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            اضبط معامل المواد المتفاعلة والناتجة لتحقيق قانون بقاء المادة وازِن الذرات تفاعلياً.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-700/50 text-xs font-bold text-purple-400">
+                        <span>ازِن المعادلة</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition"></i>
+                    </div>
+                </div>
+
+                <!-- Game 4 Card -->
+                <div onclick="switchGame('game4')" class="glass-card-interactive rounded-2xl p-6 cursor-pointer flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl group-hover:bg-amber-500 group-hover:text-slate-900 transition">
+                                <i class="fa-solid fa-fire-burner"></i>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">تحدي 4</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-amber-300 transition">لغز التفكك الحراري والألوان</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            شاهد تفاعلات انحلال المركبات بالحرارة وتعرّف على ألوان الراسب والغازات المتصاعدة في أسلوب مشوق.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-700/50 text-xs font-bold text-amber-400">
+                        <span>حل اللغز</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition"></i>
+                    </div>
+                </div>
+
+                <!-- Game 5 Card -->
+                <div onclick="switchGame('game5')" class="glass-card-interactive rounded-2xl p-6 cursor-pointer flex flex-col justify-between group md:col-span-2 lg:col-span-1">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl group-hover:bg-rose-500 group-hover:text-slate-900 transition">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">تحدي 5</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2 group-hover:text-rose-300 transition">صائد الأحماض والحالات الفيزياء</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            لعبة سرعة وتصنيف خاطفة: صنف القواعد، الأحماض، جزيئات الغازات النشطة، وحالات المادة (s, l, g, aq).
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-700/50 text-xs font-bold text-rose-400">
+                        <span>ابدأ الانطلاق</span>
+                        <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- GAME 1 VIEW: Valence & Ion Matching -->
+        <div id="view-game1" class="hidden space-y-6">
+            <div class="flex items-center justify-between bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+                <button onclick="switchGame('dashboard')" class="text-slate-400 hover:text-white text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-right"></i> العودة للرئيسية
+                </button>
+                <div class="flex items-center gap-3">
+                    <span class="text-sky-400 font-bold text-sm"><i class="fa-solid fa-clock"></i> <span id="g1-timer">60</span> ثانية</span>
+                    <span class="bg-sky-500/20 text-sky-300 text-xs px-3 py-1 rounded-full border border-sky-500/30 font-bold" id="g1-score">النقاط: 0</span>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 text-center max-w-3xl mx-auto space-y-6">
+                <div>
+                    <span class="text-xs font-bold text-sky-400 bg-sky-950 px-3 py-1 rounded-full border border-sky-800">التحدي الأول</span>
+                    <h2 class="text-2xl font-bold text-white mt-2">تصنيف التكافؤات والأيونات</h2>
+                    <p class="text-slate-400 text-xs mt-1">حدد التكافؤ الصحيح للعنصر أو المجموع الذرية المعروضة</p>
+                </div>
+
+                <!-- Current Question Card -->
+                <div id="g1-card" class="bg-slate-800/80 border border-slate-700 rounded-2xl p-8 relative overflow-hidden transition-all duration-300">
+                    <div class="text-slate-400 text-xs mb-2" id="g1-item-type">عنصر أو أيون</div>
+                    <div class="text-4xl font-extrabold text-sky-300 mb-2" id="g1-item-symbol">Ag</div>
+                    <div class="text-lg font-bold text-slate-200" id="g1-item-name">الفضة</div>
+                    
+                    <div id="g1-mnemonic-hint" class="hidden mt-4 bg-indigo-950/60 border border-indigo-800/60 p-2.5 rounded-xl text-xs text-indigo-300">
+                        <i class="fa-solid fa-lightbulb text-amber-400"></i> تذكر الشفرة: <span id="g1-hint-text" class="font-bold">فص لب بكفيه</span>
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div class="grid grid-cols-3 gap-4">
+                    <button onclick="checkG1Answer(1)" class="glass-card hover:bg-sky-600/30 border-sky-500/30 hover:border-sky-400 py-4 rounded-xl text-lg font-bold text-sky-200 transition">
+                        أحادي (1)
+                    </button>
+                    <button onclick="checkG1Answer(2)" class="glass-card hover:bg-emerald-600/30 border-emerald-500/30 hover:border-emerald-400 py-4 rounded-xl text-lg font-bold text-emerald-200 transition">
+                        ثنائي (2)
+                    </button>
+                    <button onclick="checkG1Answer(3)" class="glass-card hover:bg-purple-600/30 border-purple-500/30 hover:border-purple-400 py-4 rounded-xl text-lg font-bold text-purple-200 transition">
+                        ثلاثي (3)
+                    </button>
+                </div>
+
+                <!-- Feedback Message -->
+                <div id="g1-feedback" class="min-h-[28px] text-sm font-bold"></div>
+            </div>
+        </div>
+
+        <!-- GAME 2 VIEW: Chemical Formula Builder Lab -->
+        <div id="view-game2" class="hidden space-y-6">
+            <div class="flex items-center justify-between bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+                <button onclick="switchGame('dashboard')" class="text-slate-400 hover:text-white text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-right"></i> العودة للرئيسية
+                </button>
+                <div class="text-emerald-400 font-bold text-sm">
+                    <i class="fa-solid fa-vial"></i> مرحلة <span id="g2-level">1</span> من 6
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 max-w-4xl mx-auto space-y-6">
+                <div class="text-center">
+                    <span class="text-xs font-bold text-emerald-400 bg-emerald-950 px-3 py-1 rounded-full border border-emerald-800">مختبر الصيغ</span>
+                    <h2 class="text-2xl font-bold text-white mt-2">كتابة صيغة المركب الكيميائي</h2>
+                    <p class="text-slate-400 text-xs mt-1">اكتب الصيغة الكيميائية للمركب بالتكافؤات المتبادلة والاختصار</p>
+                </div>
+
+                <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-center">
+                    <span class="text-slate-400 text-xs">اسم المركب المطلوب:</span>
+                    <div class="text-3xl font-extrabold text-emerald-300 mt-1" id="g2-target-name">كبريتات الألومنيوم</div>
+                </div>
+
+                <!-- Interactive Criss-Cross Workspace -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <!-- Positive Cation Side -->
+                    <div class="bg-slate-800/60 p-5 rounded-2xl border border-slate-700/80 space-y-3">
+                        <div class="text-xs text-sky-400 font-bold flex justify-between">
+                            <span>الشق الفلزي (الموجب)</span>
+                            <span id="g2-cation-valence-lbl">التكافؤ: 3</span>
+                        </div>
+                        <div class="text-3xl font-extrabold text-white text-center py-2" id="g2-cation-sym">Al</div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">الرقم السفلي (المقابل بعد التبادل):</label>
+                            <input type="number" id="g2-input-sub1" min="1" max="6" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-center text-xl font-bold text-sky-300 focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+
+                    <!-- Negative Anion Side -->
+                    <div class="bg-slate-800/60 p-5 rounded-2xl border border-slate-700/80 space-y-3">
+                        <div class="text-xs text-emerald-400 font-bold flex justify-between">
+                            <span>الشق اللافلزي أو المجموعة (السالب)</span>
+                            <span id="g2-anion-valence-lbl">التكافؤ: 2</span>
+                        </div>
+                        <div class="text-3xl font-extrabold text-white text-center py-2" id="g2-anion-sym">SO₄</div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">الرقم السفلي (المقابل بعد التبادل):</label>
+                            <input type="number" id="g2-input-sub2" min="1" max="6" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-center text-xl font-bold text-emerald-300 focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Formula Preview -->
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center">
+                    <span class="text-xs text-slate-500 block mb-1">المعاينة الحالية للصيغة المركبة:</span>
+                    <div id="g2-formula-preview" dir="ltr" class="text-3xl font-mono font-bold text-amber-300">Al2(SO4)3</div>
+                </div>
+
+                <!-- Controls & Feedback -->
+                <div class="text-center space-y-3">
+                    <button onclick="checkG2Formula()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg transition">
+                        اختبار الصيغة الكيميائية <i class="fa-solid fa-check-double mr-1"></i>
+                    </button>
+                    <div id="g2-feedback" class="min-h-[24px] text-sm font-bold"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME 3 VIEW: Equation Balancing -->
+        <div id="view-game3" class="hidden space-y-6">
+            <div class="flex items-center justify-between bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+                <button onclick="switchGame('dashboard')" class="text-slate-400 hover:text-white text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-right"></i> العودة للرئيسية
+                </button>
+                <div class="text-purple-400 font-bold text-sm">
+                    <i class="fa-solid fa-scale-balanced"></i> معادلة <span id="g3-eq-index">1</span> من 5
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 max-w-4xl mx-auto space-y-6">
+                <div class="text-center">
+                    <span class="text-xs font-bold text-purple-400 bg-purple-950 px-3 py-1 rounded-full border border-purple-800">ميزان الذرات</span>
+                    <h2 class="text-2xl font-bold text-white mt-2">وزن المعادلة الكيميائية</h2>
+                    <p class="text-slate-400 text-xs mt-1">حدد معامل الوزن في المربع الذي يسبق كل صيغة كيميائية لتتساوى الذرات بالطرفين</p>
+                </div>
+
+                <!-- Equation Interactive Builder in proper LTR format (Coefficients BEFORE formulas from left) -->
+                <div dir="ltr" class="bg-slate-900/90 p-6 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-center gap-3 text-xl md:text-2xl font-bold">
+                    <!-- Term 1 -->
+                    <div class="flex items-center gap-2 bg-slate-950/60 px-3 py-2 rounded-xl border border-purple-900/40">
+                        <input type="number" id="g3-c1" min="1" max="9" value="1" oninput="updateG3Balance()" class="w-12 h-12 bg-purple-950 border-2 border-purple-500 text-purple-200 text-center rounded-xl font-extrabold focus:outline-none focus:border-purple-300 shadow-inner">
+                        <span id="g3-t1-text" class="text-purple-100">N₂</span>
+                    </div>
+                    <span class="text-slate-400 font-extrabold">+</span>
+                    <!-- Term 2 -->
+                    <div class="flex items-center gap-2 bg-slate-950/60 px-3 py-2 rounded-xl border border-purple-900/40">
+                        <input type="number" id="g3-c2" min="1" max="9" value="1" oninput="updateG3Balance()" class="w-12 h-12 bg-purple-950 border-2 border-purple-500 text-purple-200 text-center rounded-xl font-extrabold focus:outline-none focus:border-purple-300 shadow-inner">
+                        <span id="g3-t2-text" class="text-purple-100">H₂</span>
+                    </div>
+                    <span class="text-purple-400 font-extrabold text-2xl">➔</span>
+                    <!-- Term 3 -->
+                    <div class="flex items-center gap-2 bg-slate-950/60 px-3 py-2 rounded-xl border border-purple-900/40">
+                        <input type="number" id="g3-c3" min="1" max="9" value="1" oninput="updateG3Balance()" class="w-12 h-12 bg-purple-950 border-2 border-purple-500 text-purple-200 text-center rounded-xl font-extrabold focus:outline-none focus:border-purple-300 shadow-inner">
+                        <span id="g3-t3-text" class="text-purple-100">NH₃</span>
+                    </div>
+                </div>
+
+                <!-- Atom Balance Meter Visualizer -->
+                <div class="bg-slate-800/60 p-5 rounded-2xl border border-slate-700/80 space-y-3">
+                    <h4 class="text-xs font-bold text-slate-300 text-center">مقارنة عدد الذرات (المتفاعلات 🆚 النواتج)</h4>
+                    <div id="g3-atom-bars" class="space-y-2">
+                        <!-- Dynamic Progress Bars for Atoms -->
+                    </div>
+                </div>
+
+                <!-- Submit & Feedback -->
+                <div class="text-center space-y-3">
+                    <button onclick="checkG3Balancing()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg transition">
+                        التحقق من الميزان <i class="fa-solid fa-scale-balanced mr-1"></i>
+                    </button>
+                    <div id="g3-feedback" class="min-h-[24px] text-sm font-bold"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME 4 VIEW: Thermal Decomposition & Colors -->
+        <div id="view-game4" class="hidden space-y-6">
+            <div class="flex items-center justify-between bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+                <button onclick="switchGame('dashboard')" class="text-slate-400 hover:text-white text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-right"></i> العودة للرئيسية
+                </button>
+                <div class="text-amber-400 font-bold text-sm">
+                    <i class="fa-solid fa-fire-burner"></i> لغز رقم <span id="g4-step">1</span> من 4
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 max-w-3xl mx-auto space-y-6">
+                <div class="text-center">
+                    <span class="text-xs font-bold text-amber-400 bg-amber-950 px-3 py-1 rounded-full border border-amber-800">التفكك الحراري</span>
+                    <h2 class="text-2xl font-bold text-white mt-2">تحدي ألوان التفاعلات والانحلال الحراري</h2>
+                    <p class="text-slate-400 text-xs mt-1">توقع نواتج التسخين وألوان المواد الغازية أو الصلبة المتكونة</p>
+                </div>
+
+                <!-- Flask Animation Simulation Box -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center relative overflow-hidden flex flex-col items-center justify-center min-h-[200px]">
+                    <div class="text-6xl mb-3 animate-bounce text-amber-500">
+                        <i class="fa-solid fa-flask-vial"></i>
+                    </div>
+                    <div id="g4-question-title" class="text-lg font-bold text-amber-200 mb-1">
+                        عند تسخين أكسيد الزئبق الأحمـــر (HgO) شديداً:
+                    </div>
+                    <p id="g4-question-sub" class="text-xs text-slate-400">ما هو لون المركب الناتج وما هو الغاز المتصاعد؟</p>
+                </div>
+
+                <!-- Answer Choices Grid -->
+                <div id="g4-options" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Options injected dynamically -->
+                </div>
+
+                <div id="g4-feedback" class="text-center min-h-[24px] text-sm font-bold"></div>
+            </div>
+        </div>
+
+        <!-- GAME 5 VIEW: Acids, Bases & Physical States Blitz -->
+        <div id="view-game5" class="hidden space-y-6">
+            <div class="flex items-center justify-between bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
+                <button onclick="switchGame('dashboard')" class="text-slate-400 hover:text-white text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-right"></i> العودة للرئيسية
+                </button>
+                <div class="text-rose-400 font-bold text-sm">
+                    <i class="fa-solid fa-bolt"></i> تحدي السرعة الخاطفة
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 max-w-3xl mx-auto space-y-6">
+                <div class="text-center">
+                    <span class="text-xs font-bold text-rose-400 bg-rose-950 px-3 py-1 rounded-full border border-rose-800">تصنيف الأحماض والقواعد والرموز</span>
+                    <h2 class="text-2xl font-bold text-white mt-2">صائد الأحماض والقواعد والرموز</h2>
+                    <p class="text-slate-400 text-xs mt-1">صنّف الصيغة الموضحة بأسرع ما يمكن إلى تصنيفها الكيميائي الصحيح</p>
+                </div>
+
+                <!-- Current Fast Card -->
+                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-8 text-center space-y-2">
+                    <div class="text-xs text-slate-400">ما هو نوع هذا المركب / الرمز؟</div>
+                    <div id="g5-target-symbol" class="text-4xl font-extrabold text-rose-300 font-mono">H₂SO₄</div>
+                    <div id="g5-target-name" class="text-base font-bold text-slate-300">حمض الكبريتيك</div>
+                </div>
+
+                <!-- Categories Buttons -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <button onclick="checkG5Category('acid')" class="p-4 bg-rose-950/60 hover:bg-rose-900 border border-rose-700/60 rounded-xl font-bold text-rose-200 text-sm transition">
+                        <i class="fa-solid fa-droplet block text-xl mb-1 text-rose-400"></i> حمض
+                    </button>
+                    <button onclick="checkG5Category('base')" class="p-4 bg-sky-950/60 hover:bg-sky-900 border border-sky-700/60 rounded-xl font-bold text-sky-200 text-sm transition">
+                        <i class="fa-solid fa-vial-circle-check block text-xl mb-1 text-sky-400"></i> قاعدة / هيدروكسيد
+                    </button>
+                    <button onclick="checkG5Category('diatomic')" class="p-4 bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-700/60 rounded-xl font-bold text-emerald-200 text-sm transition">
+                        <i class="fa-solid fa-wind block text-xl mb-1 text-emerald-400"></i> غاز / عنصر ثنائي
+                    </button>
+                    <button onclick="checkG5Category('symbol')" class="p-4 bg-amber-950/60 hover:bg-amber-900 border border-amber-700/60 rounded-xl font-bold text-amber-200 text-sm transition">
+                        <i class="fa-solid fa-tag block text-xl mb-1 text-amber-400"></i> رمز حالة مادية
+                    </button>
+                </div>
+
+                <div id="g5-feedback" class="text-center min-h-[24px] text-sm font-bold"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- CHEAT SHEET MODAL (Mr. Nasser Rahim's Summary) -->
+    <div id="modal-cheatsheet" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card max-w-3xl w-full max-h-[85vh] rounded-3xl p-6 overflow-y-auto space-y-6 border border-slate-700">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <h3 class="text-xl font-bold text-sky-300 flex items-center gap-2">
+                    <i class="fa-solid fa-book-bookmark"></i> دليل مراجعة التأسيس الكيميائي
+                </h3>
+                <button onclick="closeCheatSheet()" class="text-slate-400 hover:text-white p-1 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Mnemonics Section -->
+            <div class="space-y-3">
+                <h4 class="text-sm font-bold text-emerald-400 border-r-4 border-emerald-500 pr-2">شفرات الحفظ السريعة لتكافؤ العناصر</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                        <div class="font-bold text-sky-300 mb-1">أحادية التكافؤ (فص لب بكفيه)</div>
+                        <p class="text-slate-300">فضة - صوديوم - ليثيوم - بوتاسيوم - بروميد - كلوريد - فلوريد - يوديد - هيدروجين</p>
+                    </div>
+                    <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                        <div class="font-bold text-emerald-300 mb-1">ثنائية التكافؤ (أخ مركز)</div>
+                        <p class="text-slate-300">أكسجين - خارصين - ماغنيسيوم - رصاص - كالسيوم - زئبق</p>
+                    </div>
+                    <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                        <div class="font-bold text-purple-300 mb-1">ثلاثية التكافؤ (اذنف)</div>
+                        <p class="text-slate-300">ألومنيوم - ذهب - نيتروجين - فسفور</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Polyatomic Ions -->
+            <div class="space-y-3">
+                <h4 class="text-sm font-bold text-sky-400 border-r-4 border-sky-500 pr-2">المجموعات الذرية الشائعة</h4>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+                    <div class="bg-slate-900/60 p-2 rounded-lg">نترات: NO₃⁻ (أحادي)</div>
+                    <div class="bg-slate-900/60 p-2 rounded-lg">نيتريت: NO₂⁻ (أحادي)</div>
+                    <div class="bg-slate-900/60 p-2 rounded-lg">هيدروكسيد: OH⁻ (أحادي)</div>
+                    <div class="bg-slate-900/60 p-2 rounded-lg">بيكربونات: HCO₃⁻ (أحادي)</div>
+                    <div class="bg-slate-900/60 p-2 rounded-lg">كبريتات: SO₄²⁻ (ثنائي)</div>
+                    <div class="bg-slate-900/60 p-2 rounded-lg">كربونات: CO₃²⁻ (ثنائي)</div>
+                    <div class="bg-slate-900/60 p-2 rounded-lg">فوسفات: PO₄³⁻ (ثلاثي)</div>
+                    <div class="bg-slate-900/60 p-2 rounded-lg">أمونيا/أ أمونيوم: NH₄⁺ (أحادي)</div>
+                </div>
+            </div>
+
+            <!-- Thermal Decomposition Reactions Summary -->
+            <div class="space-y-3">
+                <h4 class="text-sm font-bold text-amber-400 border-r-4 border-amber-500 pr-2">تفاعلات الانحلال الحراري والألوان</h4>
+                <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-xs space-y-1.5 text-slate-300">
+                    <p>• <strong>2HgO (أحمر)</strong> ➔ 2Hg (زئبق فضي) + O₂ ↑ (غاز أكسجين يشتعل بقوة)</p>
+                    <p>• <strong>Cu(OH)₂ (أزرق)</strong> ➔ CuO (أكسيد نحاس أسود) + H₂O ↑ (بخار ماء)</p>
+                    <p>• <strong>CuCO₃ (أخضر)</strong> ➔ CuO (أسود) + CO₂ ↑ (يعكر ماء الجير)</p>
+                    <p>• <strong>CuSO₄ (أزرق)</strong> ➔ CuO (أسود) + SO₃ ↑ (ثالث أكسيد الكبريت)</p>
+                </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <button onclick="closeCheatSheet()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-6 py-2 rounded-xl border border-slate-700">إغلاق الدليل</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Global Game State Variables */
+        let totalScore = 0;
+        let totalStars = 0;
+        let audioEnabled = true;
+
+        /* Audio Synth Effects using Web Audio API */
+        let audioCtx = null;
+        function playTone(freq, type, duration) {
+            if (!audioEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) { console.log(e); }
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 'triangle', 0.15);
+            setTimeout(() => playTone(659.25, 'triangle', 0.25), 120);
+        }
+
+        function playWrongSound() {
+            playTone(220, 'sawtooth', 0.2);
+            setTimeout(() => playTone(180, 'sawtooth', 0.3), 150);
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('audio-btn');
+            btn.innerHTML = audioEnabled ? '<i class="fa-solid fa-volume-high text-lg"></i>' : '<i class="fa-solid fa-volume-xmark text-lg text-rose-400"></i>';
+        }
+
+        function addScore(points) {
+            totalScore += points;
+            totalStars += Math.floor(points / 10);
+            document.getElementById('total-score').innerText = totalScore;
+            document.getElementById('total-stars').innerText = totalStars;
+        }
+
+        /* Views Switcher */
+        function switchGame(viewName) {
+            const views = ['dashboard', 'game1', 'game2', 'game3', 'game4', 'game5'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+            const activeView = document.getElementById(`view-${viewName}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            // Initialize respective game logic
+            if (viewName === 'game1') initG1();
+            if (viewName === 'game2') initG2();
+            if (viewName === 'game3') initG3();
+            if (viewName === 'game4') initG4();
+            if (viewName === 'game5') initG5();
+        }
+
+        function openCheatSheet() {
+            document.getElementById('modal-cheatsheet').classList.remove('hidden');
+        }
+        function closeCheatSheet() {
+            document.getElementById('modal-cheatsheet').classList.add('hidden');
+        }
+
+        /* ------------------------------------------------------------------
+           GAME 1 LOGIC: Valence & Ion Matching
+        ------------------------------------------------------------------ */
+        const g1Items = [
+            { name: "الفضة", symbol: "Ag", valence: 1, mnemonic: "فص لب بكفيه" },
+            { name: "الصوديوم", symbol: "Na", valence: 1, mnemonic: "فص لب بكفيه" },
+            { name: "البوتاسيوم", symbol: "K", valence: 1, mnemonic: "فص لب بكفيه" },
+            { name: "النترات", symbol: "NO₃", valence: 1, mnemonic: "مجموعة أحادية تبدأ بالنون" },
+            { name: "الكالسيوم", symbol: "Ca", valence: 2, mnemonic: "أخ مركز" },
+            { name: "الماغنسيوم", symbol: "Mg", valence: 2, mnemonic: "أخ مركز" },
+            { name: "الخارصين", symbol: "Zn", valence: 2, mnemonic: "أخ مركز" },
+            { name: "الكبريتات", symbol: "SO₄", valence: 2, mnemonic: "مجموعة تبدأ بالكاف" },
+            { name: "الألومنيوم", symbol: "Al", valence: 3, mnemonic: "اذنف" },
+            { name: "الفوسفات", symbol: "PO₄", valence: 3, mnemonic: "مجموعة ثلاثية" },
+            { name: "الهيدروكسيد", symbol: "OH", valence: 1, mnemonic: "أحادي التكافؤ" },
+            { name: "الكربونات", symbol: "CO₃", valence: 2, mnemonic: "مجموعة تبدأ بالكاف" }
+        ];
+
+        let g1CurrentIndex = 0;
+        let g1ScoreCount = 0;
+        let g1TimerInterval = null;
+        let g1TimeLeft = 60;
+
+        function initG1() {
+            g1CurrentIndex = 0;
+            g1ScoreCount = 0;
+            g1TimeLeft = 60;
+            document.getElementById('g1-score').innerText = `النقاط: 0`;
+            document.getElementById('g1-timer').innerText = g1TimeLeft;
+            clearInterval(g1TimerInterval);
+            
+            g1TimerInterval = setInterval(() => {
+                g1TimeLeft--;
+                document.getElementById('g1-timer').innerText = g1TimeLeft;
+                if (g1TimeLeft <= 0) {
+                    clearInterval(g1TimerInterval);
+                    document.getElementById('g1-feedback').className = "text-rose-400 font-bold";
+                    document.getElementById('g1-feedback').innerText = "انتهى الوقت! أحسنت صنعاً.";
+                }
+            }, 1000);
+
+            loadG1Card();
+        }
+
+        function loadG1Card() {
+            const item = g1Items[g1CurrentIndex % g1Items.length];
+            document.getElementById('g1-item-symbol').innerText = item.symbol;
+            document.getElementById('g1-item-name').innerText = item.name;
+            document.getElementById('g1-feedback').innerText = "";
+            
+            const hintBox = document.getElementById('g1-mnemonic-hint');
+            if (item.mnemonic) {
+                hintBox.classList.remove('hidden');
+                document.getElementById('g1-hint-text').innerText = item.mnemonic;
+            } else {
+                hintBox.classList.add('hidden');
+            }
+        }
+
+        function checkG1Answer(selectedValence) {
+            if (g1TimeLeft <= 0) return;
+            const item = g1Items[g1CurrentIndex % g1Items.length];
+            const feedback = document.getElementById('g1-feedback');
+
+            if (selectedValence === item.valence) {
+                playCorrectSound();
+                g1ScoreCount += 10;
+                addScore(10);
+                document.getElementById('g1-score').innerText = `النقاط: ${g1ScoreCount}`;
+                feedback.className = "text-emerald-400 font-bold";
+                feedback.innerText = "إجابة صحيحة! أحسنت 👏";
+            } else {
+                playWrongSound();
+                feedback.className = "text-rose-400 font-bold";
+                feedback.innerText = `إجابة خاطئة! تكافؤ ${item.name} هو ${item.valence}`;
+            }
+
+            g1CurrentIndex++;
+            setTimeout(loadG1Card, 1200);
+        }
+
+        /* ------------------------------------------------------------------
+           GAME 2 LOGIC: Chemical Formula Builder Lab
+        ------------------------------------------------------------------ */
+        const g2Questions = [
+            { name: "كبريتات الألومنيوم", catSym: "Al", catVal: 3, aniSym: "SO₄", aniVal: 2, isPoly: true, reqSub1: 2, reqSub2: 3 },
+            { name: "كلوريد الخارصين", catSym: "Zn", catVal: 2, aniSym: "Cl", aniVal: 1, isPoly: false, reqSub1: 1, reqSub2: 2 },
+            { name: "أكسيد الألومنيوم", catSym: "Al", catVal: 3, aniSym: "O", aniVal: 2, isPoly: false, reqSub1: 2, reqSub2: 3 },
+            { name: "نترات البوتاسيوم", catSym: "K", catVal: 1, aniSym: "NO₃", aniVal: 1, isPoly: true, reqSub1: 1, reqSub2: 1 },
+            { name: "فوسفات الحديد (II)", catSym: "Fe", catVal: 2, aniSym: "PO₄", aniVal: 3, isPoly: true, reqSub1: 3, reqSub2: 2 },
+            { name: "كبريتيد الألومنيوم", catSym: "Al", catVal: 3, aniSym: "S", aniVal: 2, isPoly: false, reqSub1: 2, reqSub2: 3 }
+        ];
+
+        let g2Index = 0;
+
+        function initG2() {
+            g2Index = 0;
+            loadG2Challenge();
+        }
+
+        function loadG2Challenge() {
+            const q = g2Questions[g2Index];
+            document.getElementById('g2-level').innerText = g2Index + 1;
+            document.getElementById('g2-target-name').innerText = q.name;
+            document.getElementById('g2-cation-sym').innerText = q.catSym;
+            document.getElementById('g2-cation-valence-lbl').innerText = `التكافؤ: ${q.catVal}`;
+            document.getElementById('g2-anion-sym').innerText = q.aniSym;
+            document.getElementById('g2-anion-valence-lbl').innerText = `التكافؤ: ${q.aniVal}`;
+            
+            document.getElementById('g2-input-sub1').value = 1;
+            document.getElementById('g2-input-sub2').value = 1;
+            document.getElementById('g2-feedback').innerText = "";
+
+            updateG2Preview();
+
+            // Attach dynamic input listener
+            document.getElementById('g2-input-sub1').oninput = updateG2Preview;
+            document.getElementById('g2-input-sub2').oninput = updateG2Preview;
+        }
+
+        function updateG2Preview() {
+            const q = g2Questions[g2Index];
+            const s1 = parseInt(document.getElementById('g2-input-sub1').value) || 1;
+            const s2 = parseInt(document.getElementById('g2-input-sub2').value) || 1;
+
+            let part1 = q.catSym + (s1 > 1 ? s1 : '');
+            let part2 = q.aniSym;
+            if (q.isPoly && s2 > 1) {
+                part2 = `(${q.aniSym})${s2}`;
+            } else if (s2 > 1) {
+                part2 = `${q.aniSym}${s2}`;
+            }
+
+            document.getElementById('g2-formula-preview').innerText = part1 + part2;
+        }
+
+        function checkG2Formula() {
+            const q = g2Questions[g2Index];
+            const s1 = parseInt(document.getElementById('g2-input-sub1').value);
+            const s2 = parseInt(document.getElementById('g2-input-sub2').value);
+            const feedback = document.getElementById('g2-feedback');
+
+            if (s1 === q.reqSub1 && s2 === q.reqSub2) {
+                playCorrectSound();
+                addScore(20);
+                feedback.className = "text-emerald-400 font-bold";
+                feedback.innerText = "صيغة كيميائية ممتازة وصحيحة! 🎉";
+
+                g2Index++;
+                if (g2Index < g2Questions.length) {
+                    setTimeout(loadG2Challenge, 1500);
+                } else {
+                    setTimeout(() => {
+                        feedback.innerText = "تهانينا! أكملت جميع صيغ المختبر بنجاح!";
+                    }, 1500);
+                }
+            } else {
+                playWrongSound();
+                feedback.className = "text-rose-400 font-bold";
+                feedback.innerText = `حاول مجدداً! التكافؤات المتبادلة الصحيحة: ${q.reqSub1} و ${q.reqSub2}`;
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           GAME 3 LOGIC: Chemical Equation Balancing
+        ------------------------------------------------------------------ */
+        const g3Equations = [
+            { t1: "N₂", t2: "H₂", t3: "NH₃", atoms: { N: [2, 0, 1], H: [0, 2, 3] }, target: [1, 3, 2] },
+            { t1: "Mg", t2: "O₂", t3: "MgO", atoms: { Mg: [1, 0, 1], O: [0, 2, 1] }, target: [2, 1, 2] },
+            { t1: "K", t2: "Cl₂", t3: "KCl", atoms: { K: [1, 0, 1], Cl: [0, 2, 1] }, target: [2, 1, 2] },
+            { t1: "H₂", t2: "O₂", t3: "H₂O", atoms: { H: [2, 0, 2], O: [0, 2, 1] }, target: [2, 1, 2] },
+            { t1: "Zn", t2: "HCl", t3: "ZnCl₂ + H₂", atoms: { Zn: [1, 0, 1], H: [0, 1, 2], Cl: [0, 1, 2] }, target: [1, 2, 1] }
+        ];
+
+        let g3Index = 0;
+
+        function initG3() {
+            g3Index = 0;
+            loadG3Equation();
+        }
+
+        function loadG3Equation() {
+            const eq = g3Equations[g3Index];
+            document.getElementById('g3-eq-index').innerText = g3Index + 1;
+            document.getElementById('g3-t1-text').innerText = eq.t1;
+            document.getElementById('g3-t2-text').innerText = eq.t2;
+            document.getElementById('g3-t3-text').innerText = eq.t3;
+
+            document.getElementById('g3-c1').value = 1;
+            document.getElementById('g3-c2').value = 1;
+            document.getElementById('g3-c3').value = 1;
+            document.getElementById('g3-feedback').innerText = "";
+
+            updateG3Balance();
+        }
+
+        function updateG3Balance() {
+            const eq = g3Equations[g3Index];
+            const c1 = parseInt(document.getElementById('g3-c1').value) || 1;
+            const c2 = parseInt(document.getElementById('g3-c2').value) || 1;
+            const c3 = parseInt(document.getElementById('g3-c3').value) || 1;
+
+            const container = document.getElementById('g3-atom-bars');
+            container.innerHTML = "";
+
+            Object.keys(eq.atoms).forEach(atom => {
+                const vec = eq.atoms[atom];
+                const leftCount = (c1 * vec[0]) + (c2 * vec[1]);
+                const rightCount = c3 * vec[2];
+
+                const isEqual = leftCount === rightCount;
+                const statusColor = isEqual ? 'bg-emerald-500' : 'bg-rose-500';
+
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between text-xs font-bold text-slate-300 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800";
+                row.innerHTML = `
+                    <span class="w-16 font-extrabold text-sky-400">ذرات (${atom}):</span>
+                    <div class="flex items-center gap-3">
+                        <span class="text-indigo-300">المتفاعلات: ${leftCount}</span>
+                        <span class="w-2 h-2 rounded-full ${statusColor}"></span>
+                        <span class="text-purple-300">النواتج: ${rightCount}</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function checkG3Balancing() {
+            const eq = g3Equations[g3Index];
+            const c1 = parseInt(document.getElementById('g3-c1').value);
+            const c2 = parseInt(document.getElementById('g3-c2').value);
+            const c3 = parseInt(document.getElementById('g3-c3').value);
+            const feedback = document.getElementById('g3-feedback');
+
+            let allEqual = true;
+            Object.keys(eq.atoms).forEach(atom => {
+                const vec = eq.atoms[atom];
+                if ((c1 * vec[0] + c2 * vec[1]) !== (c3 * vec[2])) {
+                    allEqual = false;
+                }
+            });
+
+            if (allEqual) {
+                playCorrectSound();
+                addScore(25);
+                feedback.className = "text-emerald-400 font-bold";
+                feedback.innerText = "المعادلة موزونة تماماً! أحسنت ⚖️✨";
+
+                g3Index++;
+                if (g3Index < g3Equations.length) {
+                    setTimeout(loadG3Equation, 1600);
+                } else {
+                    setTimeout(() => {
+                        feedback.innerText = "إبداع! لقد قمت بوزن جميع المعادلات الكيميائية بنجاح!";
+                    }, 1600);
+                }
+            } else {
+                playWrongSound();
+                feedback.className = "text-rose-400 font-bold";
+                feedback.innerText = "المعادلة غير موزونة بعد! تحقق من التساوي بين الطرفين.";
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           GAME 4 LOGIC: Thermal Decomposition & Colors
+        ------------------------------------------------------------------ */
+        const g4Questions = [
+            {
+                title: "عند تسخين أكسيد الزئبق الأحمـــر (HgO) حرارياً:",
+                sub: "حدد ناتج التفاعل ولون الراسب والغاز المتصاعد",
+                options: [
+                    { text: "يتكون زئبق فضي ويتصاعد غاز الأكسجين (O₂)", correct: true },
+                    { text: "يتكون زئبق أسود ويتصاعد غاز النيتروجين (N₂)", correct: false },
+                    { text: "يتكون نحاس أحمر ويتصاعد بخار الماء", correct: false },
+                    { text: "لا يتأثر بالحرارة", correct: false }
+                ]
+            },
+            {
+                title: "ينحل هيدروكسيد النحاس الأزرق Cu(OH)₂ بالحرارة إلى:",
+                sub: "اختر ألوان المركبات الناتجة بطريقة صحيحة",
+                options: [
+                    { text: "أكسيد نحاس أسود (CuO) وبخار ماء", correct: true },
+                    { text: "أكسيد نحاس أحمر وغاز هيدروجين", correct: false },
+                    { text: "كربونات نحاس خضراء وغاز أكسجين", correct: false },
+                    { text: "نحاس فضي وغاز كلور", correct: false }
+                ]
+            },
+            {
+                title: "تتحلل كربونات النحاس الخضراء (CuCO₃) بالحرارة إلى:",
+                sub: "ما هو الغاز المتصاعد والذي يعكر ماء الجير الرائق؟",
+                options: [
+                    { text: "أكسيد نحاس أسود + غاز ثاني أكسيد الكربون (CO₂)", correct: true },
+                    { text: "أكسيد نحاس أزرق + غاز أكسجين", correct: false },
+                    { text: "كبريتات نحاس + غاز ثاني أكسيد الكبريت", correct: false },
+                    { text: "نحاس أحمر + غاز نيتروجين", correct: false }
+                ]
+            },
+            {
+                title: "تتحلل كبريتات النحاس الزرقاء (CuSO₄) بالحرارة إلى:",
+                sub: "ما هو المركب الصلب الناتج والغاز المتصاعد؟",
+                options: [
+                    { text: "أكسيد نحاس أسود + ثالث أكسيد الكبريت (SO₃)", correct: true },
+                    { text: "نحاس أسود + غاز هيدروجين", correct: false },
+                    { text: "أكسيد زئبق + أكسجين", correct: false },
+                    { text: "هيدروكسيد نحاس + بخار ماء", correct: false }
+                ]
+            }
+        ];
+
+        let g4StepIndex = 0;
+
+        function initG4() {
+            g4StepIndex = 0;
+            loadG4Puzzle();
+        }
+
+        function loadG4Puzzle() {
+            const q = g4Questions[g4StepIndex];
+            document.getElementById('g4-step').innerText = g4StepIndex + 1;
+            document.getElementById('g4-question-title').innerText = q.title;
+            document.getElementById('g4-question-sub').innerText = q.sub;
+            document.getElementById('g4-feedback').innerText = "";
+
+            const optContainer = document.getElementById('g4-options');
+            optContainer.innerHTML = "";
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 bg-slate-800/80 hover:bg-amber-600/30 border border-slate-700 hover:border-amber-500 rounded-xl text-right text-sm font-bold text-slate-200 transition";
+                btn.innerText = opt.text;
+                btn.onclick = () => checkG4Answer(opt.correct);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function checkG4Answer(isCorrect) {
+            const feedback = document.getElementById('g4-feedback');
+            if (isCorrect) {
+                playCorrectSound();
+                addScore(20);
+                feedback.className = "text-emerald-400 font-bold";
+                feedback.innerText = "إجابة صحيحة دقيقة! 🧪🔥";
+
+                g4StepIndex++;
+                if (g4StepIndex < g4Questions.length) {
+                    setTimeout(loadG4Puzzle, 1500);
+                } else {
+                    setTimeout(() => {
+                        feedback.innerText = "رائع! أنهيت كافة ألغاز التفكك الحراري بنجاح!";
+                    }, 1500);
+                }
+            } else {
+                playWrongSound();
+                feedback.className = "text-rose-400 font-bold";
+                feedback.innerText = "إجابة خاطئة! راجع لون المركب والغاز الناتج من التفكك الحراري.";
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           GAME 5 LOGIC: Acids, Bases & Physical States Blitz
+        ------------------------------------------------------------------ */
+        const g5Items = [
+            { sym: "HCl", name: "حمض الهيدروكلوريك", cat: "acid" },
+            { sym: "NaOH", name: "هيدروكسيد الصوديوم", cat: "base" },
+            { sym: "H₂SO₄", name: "حمض الكبريتيك", cat: "acid" },
+            { sym: "Ca(OH)₂", name: "هيدروكسيد الكالسيوم", cat: "base" },
+            { sym: "O₂", name: "غاز الأكسجين الثنائي", cat: "diatomic" },
+            { sym: "(aq)", name: "رمز المحلول المائي", cat: "symbol" },
+            { sym: "(g)", name: "رمز الحالة الغازية", cat: "symbol" },
+            { sym: "HNO₃", name: "حمض النيتريك", cat: "acid" },
+            { sym: "KOH", name: "هيدروكسيد البوتاسيوم", cat: "base" },
+            { sym: "Br₂", name: "سائل البروم الثنائي", cat: "diatomic" },
+            { sym: "(s)", name: "رمز الحالة الصلبة", cat: "symbol" }
+        ];
+
+        let g5Index = 0;
+
+        function initG5() {
+            g5Index = 0;
+            loadG5Card();
+        }
+
+        function loadG5Card() {
+            const item = g5Items[g5Index % g5Items.length];
+            document.getElementById('g5-target-symbol').innerText = item.sym;
+            document.getElementById('g5-target-name').innerText = item.name;
+            document.getElementById('g5-feedback').innerText = "";
+        }
+
+        function checkG5Category(cat) {
+            const item = g5Items[g5Index % g5Items.length];
+            const feedback = document.getElementById('g5-feedback');
+
+            if (cat === item.cat) {
+                playCorrectSound();
+                addScore(15);
+                feedback.className = "text-emerald-400 font-bold";
+                feedback.innerText = "تصنيف خاطف وصحيح! ⚡";
+            } else {
+                playWrongSound();
+                feedback.className = "text-rose-400 font-bold";
+                feedback.innerText = `خطأ! تصنيف ${item.name} الصحيح ليس هذا.`;
+            }
+
+            g5Index++;
+            setTimeout(loadG5Card, 1000);
+        }
+
+        // Initialize dashboard on load
+        window.onload = function() {
+            switchGame('dashboard');
+        };
+    </script>
+</body>
+</html>
